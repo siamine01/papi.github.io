@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Programme Hebdomadaire Complexe</title>
+    <style>
+      :root {
+        --bg-color: #fdf0f4; /* خلفية وردي فاتح */
+        --card-bg: #ffffff; /* خلفية البطاقات */
+        --primary-pink: #d81b60; /* الوردي الفاقع */
+        --subcard-bg: #fff5f8; /* خلفية التمارين */
+        --text-dark: #2c2c2c;
+        --text-muted: #888888;
+        --border-radius: 20px;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      }
+
+      body {
+        background-color: var(--bg-color);
+        color: var(--text-dark);
+        padding: 40px 15px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      /* Header */
+      .header {
+        text-align: center;
+        margin-bottom: 30px;
+      }
+
+      .badge-days {
+        display: inline-block;
+        padding: 6px 16px;
+        border: 1px dashed var(--primary-pink);
+        border-radius: 20px;
+        color: var(--primary-pink);
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-bottom: 15px;
+      }
+
+      .main-title {
+        color: var(--primary-pink);
+        font-size: 2.2rem;
+        font-family: "Georgia", serif;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+      }
+
+      .sub-title {
+        color: var(--primary-pink);
+        font-family: "Georgia", serif;
+        font-style: italic;
+        font-size: 1.2rem;
+        margin-bottom: 10px;
+      }
+
+      .info-text {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+      }
+
+      /* Navigation Tabs */
+      .days-nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        max-width: 900px;
+        margin-bottom: 35px;
+      }
+
+      .day-btn {
+        background-color: var(--card-bg);
+        color: var(--primary-pink);
+        border: 2px solid #f3c2d3;
+        padding: 10px 20px;
+        border-radius: 25px;
+        font-weight: bold;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+
+      .day-btn:hover {
+        border-color: var(--primary-pink);
+        transform: translateY(-2px);
+      }
+
+      .day-btn.active {
+        background-color: var(--primary-pink);
+        color: white;
+        border-color: var(--primary-pink);
+        box-shadow: 0 5px 15px rgba(216, 27, 96, 0.3);
+      }
+
+      /* Day Section Dynamic Visibility */
+      .day-section {
+        width: 100%;
+        max-width: 1100px;
+        display: none;
+        animation: fadeIn 0.4s ease-in-out;
+      }
+
+      .day-section.active {
+        display: block;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .day-title-container {
+        text-align: center;
+        position: relative;
+        margin-bottom: 25px;
+      }
+
+      .day-title-container::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background-color: #f3c2d3;
+        z-index: 1;
+      }
+
+      .day-title-box {
+        position: relative;
+        z-index: 2;
+        background-color: var(--bg-color);
+        display: inline-block;
+        padding: 0 20px;
+      }
+
+      .day-name {
+        color: var(--primary-pink);
+        font-size: 0.75rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        font-weight: 600;
+      }
+
+      .day-focus {
+        color: var(--primary-pink);
+        font-family: "Georgia", serif;
+        font-style: italic;
+        font-size: 1.4rem;
+      }
+
+      /* Cards Grid */
+      .cards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+      }
+
+      .card {
+        background-color: var(--card-bg);
+        border-radius: var(--border-radius);
+        padding: 20px;
+        border-left: 4px solid var(--primary-pink);
+        box-shadow: 0 8px 20px rgba(216, 27, 96, 0.04);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .card-title {
+        color: var(--primary-pink);
+        font-size: 0.85rem;
+        font-weight: bold;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+
+      .card-subtitle {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
+      .badge-time {
+        background-color: var(--primary-pink);
+        color: white;
+        font-size: 0.7rem;
+        font-weight: bold;
+        padding: 4px 10px;
+        border-radius: 12px;
+      }
+
+      .exercise-item {
+        background-color: var(--subcard-bg);
+        border-radius: 12px;
+        padding: 12px;
+      }
+
+      .exercise-meta {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 4px;
+      }
+
+      .ex-code {
+        color: var(--primary-pink);
+        font-weight: bold;
+        font-size: 0.75rem;
+      }
+
+      .ex-reps {
+        color: var(--primary-pink);
+        font-weight: bold;
+        font-size: 0.75rem;
+      }
+
+      .ex-name {
+        font-family: "Georgia", serif;
+        font-size: 1rem;
+        color: var(--text-dark);
+        margin-bottom: 2px;
+      }
+
+      .ex-desc {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
+      .rest-info {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background-color: var(--subcard-bg);
+        padding: 8px 12px;
+        border-radius: 15px;
+        color: var(--primary-pink);
+        font-size: 0.8rem;
+        margin-top: auto;
+      }
+
+      /* Rest Day Card */
+      .rest-day-card {
+        background-color: var(--card-bg);
+        border-radius: var(--border-radius);
+        padding: 40px;
+        text-align: center;
+        box-shadow: 0 8px 20px rgba(216, 27, 96, 0.04);
+      }
+
+      .moon-icon {
+        width: 45px;
+        height: 45px;
+        background-color: var(--subcard-bg);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 10px auto;
+        color: var(--primary-pink);
+        font-size: 1.2rem;
+      }
+
+      .footer-message {
+        text-align: center;
+        margin-top: 40px;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+      }
+
+      .footer-message h2 {
+        color: var(--primary-pink);
+        font-family: "Georgia", serif;
+        font-style: italic;
+        margin-top: 8px;
+        font-weight: normal;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Header Section -->
+    <header class="header">
+      <div class="badge-days">✨ LUNDI → SAMEDI</div>
+      <h1 class="main-title">PROGRAMME HEBDOMADAIRE</h1>
+      <div class="sub-title">
+        Jambes · Bras · Fessiers · Haut du corps · Cardio
+      </div>
+      <p class="info-text">Cliquez sur un jour pour afficher la séance</p>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="days-nav">
+      <button class="day-btn active" onclick="showDay('lundi', event)">
+        Lundi
+      </button>
+      <button class="day-btn" onclick="showDay('mardi', event)">Mardi</button>
+      <button class="day-btn" onclick="showDay('mercredi', event)">
+        Mercredi
+      </button>
+      <button class="day-btn" onclick="showDay('jeudi', event)">Jeudi</button>
+      <button class="day-btn" onclick="showDay('vendredi', event)">
+        Vendredi
+      </button>
+      <button class="day-btn" onclick="showDay('samedi', event)">Samedi</button>
+    </nav>
+
+    <!-- 1. LUNDI -->
+    <section id="lundi" class="day-section active">
+      <div class="day-title-container">
+        <div class="day-title-box">
+          <div class="day-name">LUNDI</div>
+          <div class="day-focus">JAMBES — Focus Quadriceps</div>
+        </div>
+      </div>
+
+      <div class="cards-grid">
+        <div class="card" style="border-left: none">
+          <div class="card-header">
+            <span class="card-title" style="color: #2c2c2c"
+              >♡ Échauffement</span
+            >
+            <span class="badge-time">⏱ 5 MIN</span>
+          </div>
+          <div class="exercise-item">
+            <p class="ex-desc" style="color: #2c2c2c; font-size: 0.85rem">
+              • Mobilité chevilles/hanches + 2 séries légères.
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">EXERCICE PRINCIPAL</div>
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-meta">
+              <span class="ex-code">PRINCIPAL</span>
+              <span class="ex-reps">4 x 8-10</span>
+            </div>
+            <div class="ex-name">Squat à la barre</div>
+            <div class="ex-desc">(ou Leg Press)</div>
+          </div>
+          <div class="rest-info">⏱ Repos : 2 min</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">SUPERSET 1</div>
+            </div>
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-meta">
+              <span class="ex-code">A1</span>
+              <span class="ex-reps">3 x 10-12 / jambe</span>
+            </div>
+            <div class="ex-name">Fentes marchées avec haltères</div>
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-meta">
+              <span class="ex-code">A2</span>
+              <span class="ex-reps">3 x 12-15</span>
+            </div>
+            <div class="ex-name">Leg Extension</div>
+            <div class="ex-desc">(Isolation quads)</div>
+          </div>
+          <div class="rest-info">⏱ Repos : 90s après A2</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">FINISHER</div>
+            </div>
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-meta">
+              <span class="ex-code">FINISHER</span>
+              <span class="ex-reps">4 x 15-20</span>
+            </div>
+            <div class="ex-name">Mollets debout</div>
+            <div class="ex-desc">(Calf Raises)</div>
+          </div>
+          <div class="rest-info">⏱ Repos : 60s</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. MARDI -->
+    <section id="mardi" class="day-section">
+      <div class="day-title-container">
+        <div class="day-title-box">
+          <div class="day-name">MARDI</div>
+          <div class="day-focus">BRAS & ÉPAULE LATÉRALE</div>
+        </div>
+      </div>
+
+      <div class="cards-grid">
+        <div class="card" style="border-left: none">
+          <div class="card-header">
+            <span class="card-title" style="color: #2c2c2c"
+              >♡ Échauffement</span
+            >
+            <span class="badge-time">⏱ 5 MIN</span>
+          </div>
+          <div class="exercise-item">
+            <p class="ex-desc" style="color: #2c2c2c; font-size: 0.85rem">
+              • Rotation des poignets et coudes + élévations légères.
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">SUPERSET 1</div>
+              <div class="card-subtitle">Choc Épaules & Triceps</div>
+            </div>
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-meta">
+              <span class="ex-code">A1</span>
+              <span class="ex-reps">4 x 12-15</span>
+            </div>
+            <div class="ex-name">Élévations latérales avec haltères</div>
+            <div class="ex-desc">(Deltoïde latéral)</div>
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-meta">
+              <span class="ex-code">A2</span>
+              <span class="ex-reps">3 x 10-12</span>
+            </div>
+            <div class="ex-name">Barre au front</div>
+            <div class="ex-desc">(Skullcrushers)</div>
+          </div>
+          <div class="rest-info">⏱ Repos : 90s après A2</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">SUPERSET 2</div>
+              <div class="card-subtitle">Volume Biceps & Triceps</div>
+            </div>
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-meta">
+              <span class="ex-code">B1</span>
+              <span class="ex-reps">3 x 10-12</span>
+            </div>
+            <div class="ex-name">Curl à la barre EZ</div>
+            <div class="ex-desc">(Biceps)</div>
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-meta">
+              <span class="ex-code">B2</span>
+              <span class="ex-reps">3 x 12-15</span>
+            </div>
+            <div class="ex-name">Extension triceps à la poulie haute</div>
+            <div class="ex-desc">(Rope Pushdown)</div>
+          </div>
+          <div class="rest-info">⏱ Repos : 90s après B2</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">SUPERSET 3</div>
+              <div class="card-subtitle">Incliné & Avant-bras</div>
+            </div>
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-meta">
+              <span class="ex-code">C1</span>
+              <span class="ex-reps">3 x 10-12</span>
+            </div>
+            <div class="ex-name">Curl marteau avec haltères</div>
+            <div class="ex-desc">(Hammer Curls)</div>
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-meta">
+              <span class="ex-code">C2</span>
+              <span class="ex-reps">3 x 15-20</span>
+            </div>
+            <div class="ex-name">Flexion / Extension des poignets</div>
+            <div class="ex-desc">(Avant-bras)</div>
+          </div>
+          <div class="rest-info">⏱ Repos : 60s après C2</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. MERCREDI -->
+    <section id="mercredi" class="day-section">
+      <div class="day-title-container">
+        <div class="day-title-box">
+          <div class="day-name">MERCREDI</div>
+          <div class="day-focus">3adi nhar m3aya metwa7chek</div>
+        </div>
+      </div>
+      <div class="rest-day-card">
+        <div class="moon-icon">🌙</div>
+        <p style="color: var(--text-muted)">
+          Repos complet & Récupération physique.
+        </p>
+      </div>
+    </section>
+
+    <!-- 4. JEUDI -->
+    <section id="jeudi" class="day-section">
+      <div class="day-title-container">
+        <div class="day-title-box">
+          <div class="day-name">JEUDI</div>
+          <div class="day-focus">FESSIERS & ISCHIOS (Glutes Focus)</div>
+        </div>
+      </div>
+
+      <div class="cards-grid">
+        <div class="card" style="border-left: none">
+          <div class="card-header">
+            <span class="card-title" style="color: #2c2c2c"
+              >♡ Échauffement</span
+            >
+            <span class="badge-time">⏱ 5 MIN</span>
+          </div>
+          <div class="exercise-item">
+            <p class="ex-desc" style="color: #2c2c2c; font-size: 0.85rem">
+              • Activation fessiers avec élastique (Glute bridges, Monster
+              walk).
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">EXERCICE PRINCIPAL</div>
+            </div>
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-meta">
+              <span class="ex-code">PRINCIPAL</span>
+              <span class="ex-reps">4 x 8-10</span>
+            </div>
+            <div class="ex-name">Hip Thrust à la barre</div>
+            <div class="ex-desc">(Pause 1 sec en haut)</div>
+          </div>
+          <div class="rest-info">⏱ Repos : 2 min</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">SUPERSET 1</div>
+            </div>
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-meta">
+              <span class="ex-code">A1</span>
+              <span class="ex-reps">3 x 10-12</span>
+            </div>
+            <div class="ex-name">Soulevé de terre jambes tendues / RDL</div>
+            <div class="ex-desc">(Haltères ou barre - Ischios & Fessiers)</div>
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-meta">
+              <span class="ex-code">A2</span>
+              <span class="ex-reps">3 x 12-15</span>
+            </div>
+            <div class="ex-name">Leg Curl allongé ou assis</div>
+          </div>
+          <div class="rest-info">⏱ Repos : 90s après A2</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">FINISHER FESSIERS</div>
+            </div>
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-meta">
+              <span class="ex-code">FINISHER</span>
+              <span class="ex-reps">3 x 15-20</span>
+            </div>
+            <div class="ex-name">Abducteurs à la machine</div>
+            <div class="ex-desc">(ou Kickbacks à la poulie)</div>
+          </div>
+          <div class="rest-info">⏱ Repos : 60s</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. VENDREDI -->
+    <section id="vendredi" class="day-section">
+      <div class="day-title-container">
+        <div class="day-title-box">
+          <div class="day-name">VENDREDI</div>
+          <div class="day-focus">POITRINE, DOS & ÉPAULES</div>
+        </div>
+      </div>
+
+      <div class="cards-grid">
+        <div class="card" style="border-left: none">
+          <div class="card-header">
+            <span class="card-title" style="color: #2c2c2c"
+              >♡ Échauffement</span
+            >
+            <span class="badge-time">⏱ 5-10 MIN</span>
+          </div>
+          <div class="exercise-item">
+            <p class="ex-desc" style="color: #2c2c2c; font-size: 0.85rem">
+              • Rotateurs d'épaule + 1 série légère de Développé & Tirage.
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">SUPERSET 1</div>
+              <div class="card-subtitle">Upper Chest & Haut du Dos</div>
+            </div>
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-meta">
+              <span class="ex-code">A1</span>
+              <span class="ex-reps">3 x 8-10</span>
+            </div>
+            <div class="ex-name">Développé incliné aux haltères</div>
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-meta">
+              <span class="ex-code">A2</span>
+              <span class="ex-reps">3 x 10-12</span>
+            </div>
+            <div class="ex-name">Tirage vertical poitrine</div>
+            <div class="ex-desc">(Lat Pulldown)</div>
+          </div>
+          <div class="rest-info">⏱ Repos : 90s après A2</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">SUPERSET 2</div>
+              <div class="card-subtitle">Milieu Poitrine & Épaisseur Dos</div>
+            </div>
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-meta">
+              <span class="ex-code">B1</span>
+              <span class="ex-reps">3 x 8-10</span>
+            </div>
+            <div class="ex-name">Développé couché à la barre</div>
+            <div class="ex-desc">(Flat Bench Press)</div>
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-meta">
+              <span class="ex-code">B2</span>
+              <span class="ex-reps">3 x 10-12</span>
+            </div>
+            <div class="ex-name">Tirage horizontal à la poulie</div>
+            <div class="ex-desc">(Seated Cable Row)</div>
+          </div>
+          <div class="rest-info">⏱ Repos : 90s après B2</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">SUPERSET 3</div>
+              <div class="card-subtitle">Épaules Antérieur & Postérieur</div>
+            </div>
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-meta">
+              <span class="ex-code">C1</span>
+              <span class="ex-reps">3 x 8-10</span>
+            </div>
+            <div class="ex-name">Développé épaules aux haltères</div>
+            <div class="ex-desc">(Deltoïde antérieur)</div>
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-meta">
+              <span class="ex-code">C2</span>
+              <span class="ex-reps">3 x 12-15</span>
+            </div>
+            <div class="ex-name">Face Pulls à la poulie</div>
+            <div class="ex-desc">(Deltoïde postérieur)</div>
+          </div>
+          <div class="rest-info">⏱ Repos : 90s après C2</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. SAMEDI -->
+    <section id="samedi" class="day-section">
+      <div class="day-title-container">
+        <div class="day-title-box">
+          <div class="day-name">SAMEDI</div>
+          <div class="day-focus">CARDIO & SANGLE ABDOMINALE</div>
+        </div>
+      </div>
+
+      <div class="cards-grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">CARDIO</div>
+              <div class="card-subtitle">25-30 min</div>
+            </div>
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-meta">
+              <span class="ex-code">OPTION 1</span>
+              <span class="ex-reps">25-30 min</span>
+            </div>
+            <div class="ex-name">Tapis en incliné</div>
+            <div class="ex-desc">(Vitesse 5.5 km/h, Inclinaison 10-12%)</div>
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-meta">
+              <span class="ex-code">OPTION 2</span>
+              <span class="ex-reps">25-30 min</span>
+            </div>
+            <div class="ex-name">Vélo elliptique en LISS</div>
+            <div class="ex-desc">(Intensité modérée constante)</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">CIRCUIT ABDOS</div>
+              <div class="card-subtitle">
+                3 tours - 45 sec d'effort par exercice
+              </div>
+            </div>
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-meta">
+              <span class="ex-code">1</span>
+              <span class="ex-reps">45 s</span>
+            </div>
+            <div class="ex-name">Relevé de jambes suspendu ou au sol</div>
+            <div class="ex-desc">(Bas des abdos)</div>
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-meta">
+              <span class="ex-code">2</span>
+              <span class="ex-reps">45 s</span>
+            </div>
+            <div class="ex-name">Crunchs à la poulie haute ou au sol</div>
+            <div class="ex-desc">(Haut des abdos)</div>
+          </div>
+          <div class="exercise-item">
+            <div class="exercise-meta">
+              <span class="ex-code">3</span>
+              <span class="ex-reps">1 min</span>
+            </div>
+            <div class="ex-name">Gainage planche</div>
+            <div class="ex-desc">(Core stability)</div>
+          </div>
+          <div class="rest-info">
+            ⏱ Repos : 90s entre chaque tour de circuit
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer-message">
+      <p>ochreb il mee din smek</p>
+      <h2>Bonne séance habibti !</h2>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+      function showDay(dayId, event) {
+        // 🚨 إظهار التنبيه (Alert) عند النقر على أي يوم
+        alert("9alk amountk  ochreb il mee habibi nhbk barchaaaa");
+
+        const sections = document.querySelectorAll(".day-section");
+        sections.forEach((section) => {
+          section.classList.remove("active");
+        });
+
+        const buttons = document.querySelectorAll(".day-btn");
+        buttons.forEach((btn) => {
+          btn.classList.remove("active");
+        });
+
+        const activeSection = document.getElementById(dayId);
+        if (activeSection) {
+          activeSection.classList.add("active");
+        }
+
+        event.currentTarget.classList.add("active");
+      }
+    </script>
+  </body>
+</html>
